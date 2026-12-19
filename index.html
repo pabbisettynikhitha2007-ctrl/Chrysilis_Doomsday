@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanctuary • Crisis command</title>
+<link rel="stylesheet" href="style.css">
+<header>
+  <div class="brand"><svg width="36" height="40" viewBox="0 0 36 40" fill="#bafa65"><path d="M18 1 35 9v15L18 39 1 24V9zm0 5L5 12v10l13 12 13-12V12z" fill-rule="evenodd"/><path d="m18 10 10 14-10-5-10 5z"/></svg>SANCTUARY</div>
+  <span class="subtitle">Crisis Command</span>
+  <small class="live">● &nbsp; SIMULATION</small>
+  <button id="reset">↺ &nbsp; Reset</button>
+</header>
+<main>
+<section id="viewport">
+  <div id="scene"></div>
+  <div class="caption"><small>OPERATIONS MAP</small><h1>Aether Basin</h1></div>
+  <div class="tools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Reset camera">⌖</button></div>
+  <div class="legend"><span class="red">Critical</span><span class="yellow">Watch</span><span class="blue">Stable</span><span class="green">Shelter</span></div>
+  <div id="detail"></div>
+  <div class="hint">Drag to rotate &nbsp; / &nbsp; Scroll to zoom &nbsp; / &nbsp; Select a site</div>
+</section>
+<aside>
+  <div id="stats"></div>
+  <section><h2>Evacuation queue</h2><div id="queue"></div></section>
+  <section><h2>Supply allocation</h2><div id="resources"></div></section>
+  <div class="actions">
+    <div id="status" role="status"></div>
+    <button id="road">Block Haven road</button><button id="event">Escalate crisis</button>
+    <button id="run">Run evacuation &nbsp; →</button>
+  </div>
+</aside>
+</main>
+<script type="module" src="app.js"></script>
+</html>

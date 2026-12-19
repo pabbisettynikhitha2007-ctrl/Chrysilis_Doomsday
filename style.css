@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#bafa65;--line:#273339;--muted:#9aabb4}
+body{margin:0;background:#080f14;color:#f3f7fa;font:14px 'Segoe UI',sans-serif}
+header,.brand,.legend,.row,.line{display:flex;align-items:center}
+header{height:72px;padding:0 28px;border-bottom:1px solid var(--line);gap:22px;background:#0e161b}
+.brand{gap:12px;letter-spacing:3px;font-size:19px;font-weight:800}
+.subtitle{color:var(--muted);border-left:1px solid #435056;padding-left:22px}
+small,.hint,.live{font:11px Consolas,monospace;letter-spacing:1.3px;color:var(--muted)}
+.live{margin-left:auto;color:var(--lime)}
+button{font:inherit;color:inherit;background:#18232a;border:1px solid #34434a;padding:9px 14px;border-radius:7px;cursor:pointer}
+button:hover{border-color:var(--lime);filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:default}
+main{display:grid;grid-template-columns:1fr clamp(350px,29vw,430px);height:calc(100dvh - 72px)}
+#viewport{position:relative;overflow:hidden;background:radial-gradient(ellipse,#16343d,#071117 74%)}
+#scene,#scene canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+#scene canvas:active{cursor:grabbing}
+.caption,.legend,.tools,#detail,.hint{position:absolute}
+.caption{left:28px;top:26px;pointer-events:none}
+.caption small{color:var(--lime)}
+h1{margin:4px 0;font-size:28px;letter-spacing:-1px}
+.tools{right:22px;top:24px;display:grid;gap:5px}
+.tools button{font-size:20px;padding:5px;width:36px}
+.legend{left:26px;bottom:22px;gap:18px;font-size:12px}
+.legend span{color:#cfdae0}
+.legend span:before{content:'';display:inline-block;background:var(--tone);width:8px;height:8px;border-radius:50%;margin-right:6px}
+.red{--tone:#ff6864}.yellow{--tone:#ffc264}.blue{--tone:#70cbff}.green{--tone:#bafa65}
+.hint{right:22px;bottom:22px;letter-spacing:0}
+.pin{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:#091318ec;font-size:12px;font-weight:600;padding:5px 9px;border-color:#43525a;border-radius:5px;border-bottom:2px solid var(--tone)}
+.pin.active{color:var(--tone);border-color:var(--tone);z-index:2}
+.pin:before{content:'●';color:var(--tone);margin-right:6px}
+#detail{bottom:58px;left:24px;padding:15px 18px;background:#0c171ef5;border:1px solid #34454f;border-radius:10px;line-height:1.7;max-width:90%;box-shadow:0 6px 30px #0004}
+#detail button{float:right;margin-left:20px;padding:0 7px}
+#detail:empty{display:none}
+aside{display:flex;flex-direction:column;overflow:auto;background:#0e171d;border-left:1px solid var(--line)}
+aside>section,#stats,.actions{padding:22px 24px;border-bottom:1px solid var(--line)}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#stats b{display:block;font-size:clamp(22px,2vw,32px);margin-top:6px;font-weight:600;letter-spacing:-1px}
+#stats div:first-child b{color:#ff8179}
+#stats div:last-child b{color:var(--lime)}
+h2{font-size:17px;letter-spacing:-.3px;margin:0 0 15px}
+.row{width:100%;gap:12px;text-align:left;margin-top:8px;padding:11px;background:#131f26;border-color:#27373f}
+.row.active{border-color:#758b94}
+.rank{color:#ff8279;font:13px Consolas;background:#ff686415;padding:7px;border-radius:5px}
+.row strong{margin-left:auto}
+em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:4px}
+.line{justify-content:space-between;font-size:13px;margin-top:14px}
+.track{height:6px;background:#2b393e;border-radius:5px;margin-top:7px;overflow:hidden}
+.track div{background:#66daba;height:100%}
+.actions{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;border:0}
+.actions button{padding:11px 4px;font-size:13px}
+#status,#run{grid-column:1/-1}
+#status{color:#b9c8ce;font-size:13px;line-height:1.5;margin-bottom:6px}
+#run{background:var(--lime);color:#101909;font-weight:700;font-size:15px;padding:14px}
+@media(max-height:780px){aside>section,#stats,.actions{padding:14px 18px}.row{padding:8px}h2{margin-bottom:9px}}
+@media(max-width:1150px){.hint{display:none}}
+@media(max-width:850px){main{display:block;height:auto}#viewport{height:65dvh;min-height:480px}.subtitle{display:none}header{padding:0 12px;gap:10px}.brand{font-size:13px;letter-spacing:1px;gap:5px}.live{font-size:9px;letter-spacing:0}.pin{font-size:10px;padding:4px}.legend{gap:10px;left:12px}.caption{left:14px}.tools{right:10px}#reset{padding:7px}}
