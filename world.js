@@ -1,26 +1,37 @@
 // Coordinates in map units, risk and urgency on a 0–100 scale.
 export function scenario() {
   const regions = [
-    ['Rift City', -3.9, 0, 2500, 94, 88],
-    ['Vesper', 0, -3.4, 1100, 82, 71],
-    ['Solace', 3.8, 0, 850, 76, 65],
-    ['Westfall', -5, -3, 640, 32, 24],
-    ['Meridian', -1, -.6, 920, 47, 42],
-    ['Echo Bay', -1.2, 3.4, 700, 55, 59],
-    ['Zenith', 5, -3, 480, 24, 12],
-    ['Orion', 5, 3, 520, 39, 27]
-  ].map(([name,x,z,people,risk,urgency]) => ({name,x,z,people,risk,urgency}))
+    ['New York', -3.9, 0, 2500, 94, 88],
+    ['Sokovia', 0, -3.4, 1100, 82, 71],
+    ['Madripoor', 3.8, 0, 850, 76, 65],
+    ['Latveria', -5, -3, 640, 32, 24],
+    ['Kamar-Taj', -1, -.6, 920, 47, 42],
+    ['Genosha', -1.2, 3.4, 700, 55, 59],
+    ['Xandar', 5, -3, 480, 24, 12],
+    ['Knowhere', 5, 3, 520, 39, 27]
+  ].map(([name,x,z,people,risk,urgency]) => ({name,x,z,people,initial:people,risk,urgency}))
+  // Scenario injury reports are a subset of residents, activated on a strike.
+  const injuries=[82,36,21,12,24,18,9,11]
+  regions.forEach((region,i)=>region.injuries=injuries[i])
   const shelters = [
-    ['Haven', -5, 3, 1800],
-    ['Atlas', -2.6, -3.5, 1600],
-    ['Eden', 2, 2.5, 2100]
+    ['Wakanda', -5, 3, 1800],
+    ['Asgard', -2.6, -3.5, 1600],
+    ['New Asgard', 2, 2.5, 2100]
   ].map(([name,x,z,beds]) => ({name,x,z,beds,arrived:0,stock:[0,0,0]}))
   const roads = [
     [0,8,5],[0,3,4],[3,9,4],[0,4,6],[4,9,5],[4,5,6],[5,8,5],
     [5,10,4],[4,10,7],[1,9,4],[1,4,6],[1,6,7],[6,2,4],[2,10,5],
     [2,7,5],[7,10,4],[4,2,8]
   ].map(([a,b,time]) => ({a,b,time,closed:false}))
-  return {nodes:[...regions,...shelters], roads, reserve:[3600,760,2100]}
+  const teams=['🦅 Falcon','Vanguard','Sentinel'].map((name,i)=>({name,location:8+i,available:true}))
+  const heroes=[
+    ['🛡️ Captain America',8],
+    ['⚡ Thor',9],
+    ['🕷️ Spider-Man',10],
+    ['🚀 Iron Man',8],
+    ['🌀 Doctor Strange',10]
+  ].map(([name,base])=>({name,base,zone:null,rescued:0,flight:0}))
+  return {nodes:[...regions,...shelters], roads, teams, heroes, reserve:[3600,760,2100], relief:true}
 }
 export const critical = node => node.risk >= 70
 export const priority = node => Math.round(.5*node.risk + .3*node.urgency + 20*node.people/2500)
@@ -44,6 +55,15 @@ function paths({nodes,roads}, start) {
   return routes
 }
 
+export function nearby(world,id,forecast) {
+  const routes=paths(world,id)
+  return forecast.nodes.flatMap((node,i)=>{
+    const free=node.beds-node.arrived
+    if(!free || !routes[i].path.length) return []
+    return [{name:node.name,free,time:routes[i].time}]
+  }).sort((a,b)=>a.time-b.time)
+}
+
 export function plan(world) {
   const {nodes} = world
   const free = nodes.map(n=>n.beds-n.arrived)
@@ -65,12 +85,99 @@ export function plan(world) {
     }
     waiting+=left
   }
-  return {queue,trips,waiting}
+  const available=world.teams.filter(t=>t.available)
+  const assignments=new Map()
+  for(const trip of trips) {
+    if(!available.length) break
+    if(assignments.has(trip.from)) continue
+    const routes=paths(world,trip.from)
+    const index=available.findIndex(team=>Number.isFinite(routes[team.location].time))
+    if(index>=0) assignments.set(trip.from,available.splice(index,1)[0])
+  }
+  const active=trips.filter(t=>assignments.has(t.from))
+  for(const t of trips) if(!assignments.has(t.from)) waiting+=t.count
+  return {queue,trips:active,waiting,assignments}
 }
 
 export const supplies = ['Food packs','Med kits','Power cells']
+export function debrief(world) {
+  const zones=world.nodes.filter(critical)
+  const shelters=world.nodes.filter(n=>n.beds)
+  const safe=shelters.reduce((total,n)=>total+n.arrived,0)
+  const assisted=world.heroes.reduce((total,h)=>total+h.rescued,0)
+  return {
+    zones,safe,teamOnly:safe-assisted,
+    saved:zones.filter(n=>!n.people).length,
+    waiting:zones.reduce((total,n)=>total+n.people,0),
+    injured:zones.reduce((total,n)=>total+n.injuries,0),
+    used:supplies.map((_,i)=>shelters.reduce((total,n)=>total+n.stock[i],0))
+  }
+}
+
 export function demand(n) {
   return [n.arrived,Math.ceil(n.arrived/5),Math.ceil(n.arrived/2)]
+}
+
+export function canReach(world,hero,zone) {
+  return Number.isFinite(paths(world,zone)[hero.base].time)
+}
+
+export function heroStatus(world,hero,zone,orders) {
+  if(hero.zone!==null) return (hero.flight?'En route to ':'Assigned to ')+world.nodes[hero.zone].name
+  if(zone===null) return 'No active rescue'
+  if(world.heroes.some(h=>h.zone===zone)) return 'Zone covered'
+  if(!orders.assignments.has(zone)) return 'Awaiting team or route'
+  if(!canReach(world,hero,zone)) return 'Base cut off'
+  return 'Available'
+}
+
+// Compress the remaining schedule around the current instant. Walkers keep their position.
+export function assist(mission,hero) {
+  const zone=hero.zone
+  for(const group of mission.groups) {
+    if(group.trip.from!==zone || group.arrived) continue
+    group.start=mission.elapsed+(group.start-mission.elapsed)/2
+    group.end=mission.elapsed+(group.end-mission.elapsed)/2
+    group.speed=2
+    group.escort=hero
+  }
+  mission.duration=Math.max(...mission.groups.map(g=>g.end))
+}
+
+// One walker represents up to 100 people. Times are in simulation minutes.
+export function mobilize(world) {
+  const orders = plan(world)
+  const groups = []
+  for (const trip of orders.trips) {
+    const legs = trip.path.slice(1).map((b,i)=>{
+      const a = trip.path[i]
+      const road = world.roads.find(r=>(r.a===a && r.b===b)||(r.a===b && r.b===a))
+      return {a,b,time:road.time}
+    })
+    for (let offset=0;offset<trip.count;offset+=100) {
+      const start=offset/100*.48
+      groups.push({trip,legs,start,end:start+trip.time,count:Math.min(100,trip.count-offset)})
+    }
+  }
+  const mission={...orders,groups,elapsed:0,paused:false,duration:Math.max(0,...groups.map(g=>g.end))}
+  for(const hero of world.heroes) if(orders.assignments.has(hero.zone) && !hero.flight) assist(mission,hero)
+  return mission
+}
+
+export function advance(world,mission,minutes) {
+  mission.elapsed=Math.min(mission.duration,mission.elapsed+minutes)
+  for (const group of mission.groups) {
+    if (!group.departed && mission.elapsed>=group.start) {
+      world.nodes[group.trip.from].people-=group.count
+      group.departed=true
+    }
+    if (!group.arrived && mission.elapsed>=group.end) {
+      world.nodes[group.trip.to].arrived+=group.count
+      if(group.escort) group.escort.rescued+=group.count
+      group.arrived=true
+    }
+  }
+  if (mission.elapsed===mission.duration) allocate(world)
 }
 
 export function dispatch(world) {
@@ -78,6 +185,10 @@ export function dispatch(world) {
     world.nodes[from].people-=count
     world.nodes[to].arrived+=count
   }
+  allocate(world)
+}
+
+export function allocate(world) {
   const shelters = world.nodes.filter(n=>n.beds)
   // Give each shelter the same fraction of outstanding demand, rounding by largest remainder.
   supplies.forEach((_,k)=>{

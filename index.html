@@ -2,30 +2,78 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sanctuary • Crisis command</title>
+<title>S.H.I.E.L.D. | Operation Doomsday</title>
 <link rel="stylesheet" href="style.css">
+<dialog id="intro" aria-label="Operation Doomsday">
+  <div class="orbit"></div><div class="eclipse"></div>
+  <article>
+    <small>S.H.I.E.L.D. &nbsp; / &nbsp; AVENGERS PROTOCOL</small>
+    <h2>OPERATION</h2><h1>DOOMSDAY</h1>
+    <h3>PROJECT SANCTUARY</h3>
+    <p>Three cities are under attack. Get 4,450 civilians to safety before the next incursion.</p>
+    <button id="enter">Enter command center &nbsp; →</button>
+  </article>
+</dialog>
+<dialog id="report" aria-labelledby="result">
+  <div class="reportHead">
+    <small>S.H.I.E.L.D. &nbsp; / &nbsp; MISSION SUMMARY</small>
+    <h1 id="result"></h1>
+    <div id="score"></div>
+  </div>
+  <div class="breakdown">
+    <section><h2>Evacuation by zone</h2><div id="outcomes"></div></section>
+    <section><h2>Rescues by hero</h2><div id="credits"></div></section>
+    <section><h2>Supplies delivered</h2><div id="consumed"></div></section>
+    <section><h2>Casualties</h2><div id="injuries"></div>
+      <em>Simulated injuries include civilians who reached shelter. Fatalities are untracked.</em>
+    </section>
+  </div>
+  <form method="dialog"><button>Return to map</button><button id="restart">New mission ↻</button></form>
+</dialog>
 <header>
-  <div class="brand"><svg width="36" height="40" viewBox="0 0 36 40" fill="#bafa65"><path d="M18 1 35 9v15L18 39 1 24V9zm0 5L5 12v10l13 12 13-12V12z" fill-rule="evenodd"/><path d="m18 10 10 14-10-5-10 5z"/></svg>SANCTUARY</div>
-  <span class="subtitle">Crisis Command</span>
+  <div class="brand"><svg viewBox="0 0 60 60" width="46" height="46" fill="currentColor" aria-hidden="true">
+    <circle cx="30" cy="30" r="28" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M8 17 25 25 24 16 31 12 39 17 33 18 34 25 52 17 49 24 35 31 47 28 44 34 34 37 41 38 38 43 32 40 30 51 28 40 22 43 19 38 26 37 16 34 13 28 25 31 11 24Z"/>
+  </svg><div>S.H.I.E.L.D.<small>STRATEGIC COMMAND</small></div></div>
+  <span class="subtitle">OPERATION <b>DOOMSDAY</b></span>
   <small class="live">● &nbsp; SIMULATION</small>
   <button id="reset">↺ &nbsp; Reset</button>
 </header>
 <main>
 <section id="viewport">
   <div id="scene"></div>
-  <div class="caption"><small>OPERATIONS MAP</small><h1>Aether Basin</h1></div>
+  <div class="caption"><small>MULTIVERSE  /  TACTICAL MAP</small><h1>Project Sanctuary</h1></div>
   <div class="tools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Reset camera">⌖</button></div>
   <div class="legend"><span class="red">Critical</span><span class="yellow">Watch</span><span class="blue">Stable</span><span class="green">Shelter</span></div>
+  <div id="attack"></div>
   <div id="detail"></div>
-  <div class="hint">Drag to rotate &nbsp; / &nbsp; Scroll to zoom &nbsp; / &nbsp; Select a site</div>
+  <button id="mapPause" hidden>Ⅱ Pause</button>
+  <div class="hint">DRAG TO ORBIT &nbsp; / &nbsp; SCROLL TO ZOOM</div>
 </section>
 <aside>
   <div id="stats"></div>
-  <section><h2>Evacuation queue</h2><div id="queue"></div></section>
-  <section><h2>Supply allocation</h2><div id="resources"></div></section>
+  <nav><button data-pane="ops">Rescue</button><button data-pane="heroes">Heroes</button><button data-pane="teams">Teams</button><button data-pane="supply">Supplies</button></nav>
+  <section id="ops"><h2>Rescues by origin</h2><div id="queue"></div></section>
+  <section id="heroes" hidden>
+    <h2>Hero support</h2>
+    <select id="origin" aria-label="Rescue origin"></select>
+    <em>One hero per zone. Support doubles evacuation speed for the remaining journey.</em>
+    <div id="heroesList"></div>
+    <p id="reply" role="status"></p>
+  </section>
+  <section id="teams" hidden><h2>🛡️ Captain America</h2>
+    <em>Field command · Assign the highest-priority reachable zones first.</em>
+    <div id="roster"></div><p role="status" id="radio">Simulated team radio online.</p>
+  </section>
+  <section id="supply" hidden><h2>🦅 Nick Fury</h2><em>Logistics command · Distribute stock by unmet need.</em>
+  <div id="resources"></div><p id="stock"></p>
+  <button id="drop">Release emergency supplies</button></section>
   <div class="actions">
+    <div id="progress" hidden><div class="line"></div><div class="track"><div></div></div></div>
     <div id="status" role="status"></div>
-    <button id="road">Block Haven road</button><button id="event">Escalate crisis</button>
+    <select id="target" aria-label="Attack location"></select>
+    <button id="road">Block road</button><button id="event">Launch attack</button>
+    <button id="summary" hidden>View mission summary</button>
     <button id="run">Run evacuation &nbsp; →</button>
   </div>
 </aside>
