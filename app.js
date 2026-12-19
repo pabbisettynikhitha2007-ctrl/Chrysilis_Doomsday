@@ -1,9 +1,9 @@
-import {scenario,plan,dispatch,demand,supplies,priority,mobilize,advance,nearby,allocate,assist,heroStatus,critical,canReach,debrief} from './world.js'
+import {scenario,plan,dispatch,demand,supplies,priority,mobilize,advance,nearby,nearestSquad,collapseShelter,allocate,assist,heroStatus,critical,canReach,debrief} from './world.js'
 import {createMap} from './map.js'
 
 const $=id=>document.getElementById(id)
 const fmt=value=>value.toLocaleString('en-US')
-let world=scenario(), selected=null, mission=null, projection=null, lastTick=0
+let world=scenario(), selected=null, mission=null, projection=null, collapseComparison=null, lastTick=0
 const map=createMap(select)
 let attack='New York · Sokovia · Madripoor'
 const tabs=document.querySelectorAll('nav button')
@@ -21,6 +21,16 @@ $('enter').onclick=()=>{
   $('intro').close()
   window.scrollTo(0,0)
   world.nodes[0].incursion=performance.now()
+  notifySquad(0)
+}
+function notifySquad(zone) {
+  const response=nearestSquad(world,zone)
+  const message=response
+    ? `AUTO DISPATCH · ${response.team.name} notified for ${world.nodes[zone].name} · ${response.time} min route`
+    : `AUTO DISPATCH · No available squad can reach ${world.nodes[zone].name}`
+  $('dispatchAlert').textContent=message
+  $('dispatchAlert').hidden=false
+  $('radio').textContent=message+'. Response logged automatically.'
 }
 
 function roster(assignments) {
@@ -150,6 +160,11 @@ function render() {
     $('target').dataset.options=options
   }
   $('drop').disabled=!world.relief
+  $('collapse').disabled=!!mission || !!nodes[8].unsafe
+  $('collapse').textContent=nodes[8].unsafe?'Wakanda marked unsafe':'Collapse primary safe zone'
+  const comparison=$('comparison')
+  comparison.hidden=!collapseComparison
+  if(collapseComparison) comparison.innerHTML=`<b>PLAN ADAPTATION · WAKANDA LOST</b><span>Original · ${fmt(collapseComparison.originalPeople)} assigned / ${fmt(collapseComparison.originalBeds)} beds</span><span>Revised · ${fmt(collapseComparison.revisedPeople)} assigned / ${fmt(collapseComparison.revisedBeds)} beds</span><span>${fmt(collapseComparison.waiting)} people still need shelter</span>`
   $('drop').textContent=world.relief?'Release 1,000 food · 300 kits · 600 cells':'Emergency supplies released'
   $('stock').textContent='Reserve · '+world.reserve.map((v,i)=>fmt(v)+' '+supplies[i].toLowerCase()).join(' / ')
   const shelters=nodes.filter(n=>n.beds)
@@ -237,9 +252,27 @@ $('event').onclick=()=>{
   if(mission) projection.nodes[id].risk=98
   world.nodes[id].risk=98
   world.nodes[id].incursion=performance.now()
+  notifySquad(id)
   select(null)
   if(mission) map(world,mission.trips,null,mission,true)
   if(matchMedia('(max-width:850px)').matches) window.scrollTo(0,0)
+}
+$('collapse').onclick=()=>{
+  const original=plan(world)
+  const originalBeds=world.nodes.reduce((total,node)=>total+(node.beds||0),0)
+  if(mission || !collapseShelter(world,8)) return
+  world.nodes[8].incursion=performance.now()
+  const revised=plan(world)
+  collapseComparison={
+    originalPeople:original.trips.reduce((total,trip)=>total+trip.count,0),
+    originalBeds,
+    revisedPeople:revised.trips.reduce((total,trip)=>total+trip.count,0),
+    revisedBeds:world.nodes.reduce((total,node)=>total+(node.beds||0),0),
+    waiting:revised.waiting
+  }
+  attack='SANCTUARY LOST  /  WAKANDA'
+  notifySquad(8)
+  select(8)
 }
 $('run').onclick=()=>{
   if(mission) {
@@ -315,12 +348,15 @@ $('reset').onclick=()=>{
   mission=null
   projection=null
   world=scenario()
+  collapseComparison=null
   origin=null
   $('reply').textContent=''
+  $('dispatchAlert').hidden=true
   attack='New York · Sokovia · Madripoor'
   pane('ops')
   $('radio').textContent='Simulated team radio online.'
   $('home').click()
   select(null)
+  notifySquad(0)
 }
 render()

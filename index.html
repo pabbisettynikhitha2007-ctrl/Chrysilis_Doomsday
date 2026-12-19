@@ -46,6 +46,8 @@
   <div class="tools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Reset camera">⌖</button></div>
   <div class="legend"><span class="red">Critical</span><span class="yellow">Watch</span><span class="blue">Stable</span><span class="green">Shelter</span></div>
   <div id="attack"></div>
+  <div id="dispatchAlert" role="status" aria-live="polite" hidden></div>
+  <div id="comparison" role="status" hidden></div>
   <div id="detail"></div>
   <button id="mapPause" hidden>Ⅱ Pause</button>
   <div class="hint">DRAG TO ORBIT &nbsp; / &nbsp; SCROLL TO ZOOM</div>
@@ -72,6 +74,7 @@
     <div id="progress" hidden><div class="line"></div><div class="track"><div></div></div></div>
     <div id="status" role="status"></div>
     <select id="target" aria-label="Attack location"></select>
+    <button id="collapse">Collapse primary safe zone</button>
     <button id="road">Block road</button><button id="event">Launch attack</button>
     <button id="summary" hidden>View mission summary</button>
     <button id="run">Run evacuation &nbsp; →</button>

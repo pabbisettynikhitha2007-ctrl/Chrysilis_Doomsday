@@ -446,7 +446,7 @@ export function createMap(select) {
     selected=index
     if (!pins.length) pins=world.nodes.map((n,i)=>{
       const button=document.createElement('button')
-      button.textContent=n.name+'\n'+(n.beds?n.beds-n.arrived:n.people).toLocaleString('en-US')
+      button.textContent=n.name+'\n'+(n.unsafe?'UNSAFE':n.beds?n.beds-n.arrived:(n.people??0).toLocaleString('en-US'))
       button.onclick=()=>select(i)
       host.append(button)
       return button

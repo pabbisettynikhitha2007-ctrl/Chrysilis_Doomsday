@@ -47,7 +47,7 @@ function paths({nodes,roads}, start) {
     for (const {a,b,time,closed} of roads) {
       if (closed || (a!==next && b!==next)) continue
       const dest = next===a ? b : a
-      if (critical(nodes[dest])) continue
+      if (critical(nodes[dest]) || nodes[dest].unsafe) continue
       const cost = routes[next].time + time
       if (cost < routes[dest].time) routes[dest] = {time:cost,path:[...routes[next].path,dest]}
     }
@@ -62,6 +62,33 @@ export function nearby(world,id,forecast) {
     if(!free || !routes[i].path.length) return []
     return [{name:node.name,free,time:routes[i].time}]
   }).sort((a,b)=>a.time-b.time)
+}
+
+// Alert the closest available field team when a zone becomes an active crisis.
+export function nearestSquad(world,zone) {
+  const routes=paths(world,zone)
+  return world.teams
+    .filter(team=>team.available && Number.isFinite(routes[team.location].time))
+    .map(team=>({team,time:routes[team.location].time}))
+    .sort((a,b)=>a.time-b.time)[0] ?? null
+}
+
+export function collapseShelter(world,id) {
+  const shelter=world.nodes[id]
+  if(!shelter?.beds || shelter.unsafe) return false
+  shelter.unsafe=true
+  shelter.risk=100
+  shelter.incursion=0
+  shelter.people=shelter.arrived
+  shelter.initial=shelter.arrived
+  shelter.arrived=0
+  shelter.beds=0
+  const routes=paths(world,id)
+  const alternate=world.nodes.flatMap((node,i)=>node.beds && Number.isFinite(routes[i].time)?[{i,time:routes[i].time}]:[])
+    .sort((a,b)=>a.time-b.time)[0]
+  for(const team of world.teams) if(team.location===id && alternate) team.location=alternate.i
+  for(const hero of world.heroes) if(hero.base===id && alternate) hero.base=alternate.i
+  return true
 }
 
 export function plan(world) {

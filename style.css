@@ -84,6 +84,11 @@ progress{width:50%;accent-color:#5bf5ce}
 #radio,#stock{font-size:13px;color:#8cdaff;line-height:1.6}
 #target{grid-column:1/-1;padding:9px;background:#111f2d;border:1px solid #355065;color:#ffe0ca}
 #attack{position:absolute;top:94px;left:28px;color:#ff9372;font:12px Consolas,monospace;letter-spacing:.6px;background:#250f13dc;border-left:2px solid #ff6746;padding:7px 10px;pointer-events:none}
+#dispatchAlert{position:absolute;z-index:4;top:128px;left:28px;max-width:min(440px,75%);padding:9px 12px;background:#062b2cf2;border:1px solid #4effc5;border-left:3px solid #4effc5;color:#9dffdf;font:12px Consolas,monospace;letter-spacing:.25px;box-shadow:0 5px 22px #0008;pointer-events:none}
+#dispatchAlert[hidden]{display:none}
+#comparison{position:absolute;z-index:4;right:74px;top:24px;display:grid;gap:5px;max-width:250px;padding:10px 12px;background:#071a20ec;border:1px solid #3e8a78;border-left:3px solid #57ffc5;color:#c8ffe9;font:11px Consolas,monospace;box-shadow:0 5px 22px #0008;pointer-events:none}
+#comparison[hidden]{display:none}
+#comparison b{color:#64f5cf;letter-spacing:.5px}
 #detail{max-width:min(460px,92%);font-size:13px}
 #intro{inset:0;margin:0;border:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#932019 0%,#2f0b11 40%,#050710 75%);color:white;text-align:center}
 #intro[open]{display:grid;place-items:center}
@@ -105,6 +110,7 @@ progress{width:50%;accent-color:#5bf5ce}
 @keyframes drift{to{transform:translate(5%,-22%)}}
 @media(max-width:1100px){.pin{font-size:11px;padding:3px;white-space:pre-line}.pin:before{display:none}.hint{display:none}#attack{top:82px;left:18px;font-size:10px;max-width:73%}}
 @media(max-width:850px){#detail{bottom:44px;line-height:1.35;font-size:11px}#mapPause{bottom:10px}#intro small{font-size:9px}}
+@media(max-width:850px){#comparison{top:24px;right:58px;max-width:190px;font-size:9px}#dispatchAlert{top:82px;left:18px;font-size:9px;max-width:75%}}
 @media(prefers-reduced-motion:reduce){#intro * ,#intro:before,#intro:after{animation:none}}
 nav{padding:0 8px}
 nav button{font-size:14px}

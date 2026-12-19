@@ -30,10 +30,10 @@ New York (2,500), Sokovia (1,100) and Madripoor (850) start in critical conditio
 
 ## One-minute demo
 
-1. Enter the command center. Drag to orbit the terrain and scroll to zoom. Select **New York** to see 1,800 residents assigned to Wakanda and 700 to Asgard.
-2. Click **Block NY–Wakanda**. New York now sends 1,600 people through Latveria to Asgard and 900 through Kamar-Taj to New Asgard.
+1. Enter the command center. Drag to orbit the terrain and scroll to zoom. The map shows Falcon automatically notified for New York and the five-minute route.
+2. Click **Collapse primary safe zone**. Wakanda is marked unsafe and removed from routing and the shelter capacity total. The remaining shelters have 3,700 beds for 4,450 people; the planner assigns reachable capacity and reports those still waiting.
 3. Open **Heroes**, select New York and request 🕷️ Spider-Man. Watch the marker travel from New Asgard. When it arrives, click **Run evacuation**. Each walking figure represents up to 100 people. Pause to compare people still at risk, moving and sheltered. Resume to see the final deliveries.
-4. Select a shelter to inspect occupancy and supplies. The initial 4,450 evacuees need 4,450 food packs, 890 med kits and 2,225 power cells. The reserve holds 3,600, 760 and 2,100 respectively.
+4. Select a shelter to inspect occupancy and supplies. The starting evacuees need 4,450 food packs, 890 med kits and 2,225 power cells. The reserve holds 3,600, 760 and 2,100 respectively.
 5. Review the automatic **Mission Summary**. Choose **Return to map** to inspect the outcome or **New mission** to reset.
 6. For a capacity challenge, reset and launch attacks on Genosha and Kamar-Taj. Demand rises to 6,070 people against 5,500 beds. Watch the next wave deploy automatically and inspect the remaining 570 people waiting for beds.
 
@@ -48,6 +48,8 @@ Request help before dispatch or during a wave. Recall is available before dispat
 - **Captain America** coordinates Falcon, Vanguard and Sentinel across rescue waves. In Teams, stand down or activate units before dispatch. Available teams take the highest-priority reachable assignments. Contact returns a simulated radio response. Progress counts arrivals per team.
 - **Nick Fury** directs logistics. Open Supplies to compare demand with deliveries and release a one-time cache of 1,000 food packs, 300 medical kits and 600 power cells.
 - **Live attacks** start with **Launch attack** on the chosen target. Two worlds collide above the city, followed by a shockwave, fire and smoke. Strikes damage buildings and raise a selected region's risk to 98. During dispatch, active corridors are protected from selection. Newly critical regions enter the next available wave.
+- **Automatic rescue alert** identifies the nearest available field team by open-road travel time when the command center opens and whenever a strike creates a new crisis. The simulation displays the squad and ETA on the map and logs the alert in simulated team radio.
+- **Sanctuary collapse** uses **Collapse primary safe zone** to declare Wakanda unsafe. The map marks it red, removes its beds and routes, relocates its staged team to the nearest remaining shelter, then replans evacuations and redistributes supplies within remaining limits. A live comparison shows original versus revised assigned population and bed capacity, including people left without shelter. Any people already sheltered in Wakanda return to the rescue queue.
 - **Map labels** show residents remaining in regions and open beds in shelters. Select a region to compare nearby reachable shelters by travel time. During dispatch, recommendations account for incoming reservations.
 
 ## How decisions work
